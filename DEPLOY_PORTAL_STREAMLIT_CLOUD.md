@@ -47,7 +47,7 @@ O portal **linka** os dashboards pelas URLs públicas definidas no
 5. Clique em **Deploy**.
 
 O Streamlit gerará uma URL, por exemplo:
-`https://portal-dashboards-biocaz.streamlit.app` (nome definido na conta).
+`https://centrodash-biocaz.streamlit.app` (nome definido na conta).
 
 ### 3.2 Configurar os Secrets
 
