@@ -14,6 +14,7 @@ import acessos
 from auth import (
     _esta_na_nuvem,
     alterar_perfil_administrador,
+    alterar_propria_senha,
     alterar_status_usuario,
     atualizar_areas_usuario,
     autenticar_usuario,
@@ -285,6 +286,9 @@ def exibir_login() -> None:
             st.session_state["usuario"] = dados["usuario"]
             st.session_state["nome_usuario"] = dados["nome"]
             st.session_state["administrador"] = dados["administrador"]
+            st.session_state["trocar_senha_pendente"] = bool(
+                dados.get("trocar_senha", False)
+            )
             st.rerun()
         else:
             acessos.registrar_acesso(
@@ -306,6 +310,56 @@ def verificar_login() -> None:
 def sair() -> None:
     st.session_state.clear()
     st.rerun()
+
+
+def exibir_troca_senha_obrigatoria() -> None:
+    """Força o usuário a trocar a senha provisória antes de usar o portal."""
+    usuario_id = st.session_state.get("usuario_id")
+    nome_usuario = st.session_state.get("nome_usuario", "Usuário")
+
+    aplicar_estilo()
+
+    st.markdown(_logo_html(220), unsafe_allow_html=True)
+
+    st.markdown(
+        f"""
+        <div class="bloco-login">
+            <div class="titulo-login">🔑 Altere sua senha</div>
+            <div class="subtitulo-login">
+                Olá, <b>{nome_usuario}</b>! Você entrou com uma senha
+                provisória. Defina uma nova senha para continuar.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    with st.form("form_troca_senha_obrigatoria"):
+        nova_senha = st.text_input("Nova senha", type="password")
+        confirmar_senha = st.text_input(
+            "Confirme a nova senha", type="password"
+        )
+        trocar = st.form_submit_button(
+            "Salvar nova senha", width="stretch"
+        )
+
+    if trocar:
+        if nova_senha != confirmar_senha:
+            st.error(
+                "As senhas não coincidem. Verifique se digitou igual, "
+                "sem espaços extras."
+            )
+        else:
+            try:
+                alterar_propria_senha(usuario_id, nova_senha)
+                st.session_state["trocar_senha_pendente"] = False
+                st.success("Senha alterada com sucesso! Já pode usar o portal.")
+                st.rerun()
+            except ValueError as erro:
+                st.error(str(erro))
+
+    if st.button("🚪 Sair", width="stretch"):
+        sair()
 
 
 # ============================================================
@@ -492,6 +546,9 @@ def exibir_administracao() -> None:
             usuario = st.text_input("Usuário de acesso")
             senha = st.text_input("Senha inicial", type="password")
             administrador = st.checkbox("Este usuário será administrador")
+            senha_provisoria = st.checkbox(
+                "Senha provisória — usuário trocará no primeiro acesso"
+            )
             cadastrar = st.form_submit_button(
                 "Cadastrar usuário", width="stretch"
             )
@@ -503,6 +560,7 @@ def exibir_administracao() -> None:
                     usuario=usuario,
                     senha=senha,
                     administrador=administrador,
+                    trocar_senha=senha_provisoria,
                 )
                 st.success("Usuário cadastrado com sucesso.")
                 st.rerun()
@@ -595,6 +653,9 @@ def exibir_administracao() -> None:
                     "Administrador" if item["administrador"] else "Usuário"
                 ),
                 "Acesso": "Liberado" if item["ativo"] else "Bloqueado",
+                "Trocar senha": (
+                    "Pendente" if item.get("trocar_senha") else "—"
+                ),
                 "Setores": (
                     "Todos"
                     if item["administrador"]
@@ -633,6 +694,10 @@ def exibir_administracao() -> None:
                 confirmar_senha = st.text_input(
                     "Confirme a nova senha", type="password"
                 )
+                senha_provisoria = st.checkbox(
+                    "Senha provisória — usuário trocará no próximo acesso",
+                    key="redefinir_senha_provisoria",
+                )
                 redefinir = st.form_submit_button(
                     "Redefinir senha", width="stretch"
                 )
@@ -650,6 +715,7 @@ def exibir_administracao() -> None:
                         redefinir_senha(
                             usuario_id=dados_usuario_senha["id"],
                             nova_senha=nova_senha,
+                            trocar_senha=senha_provisoria,
                         )
                         st.success("Senha redefinida com sucesso.")
                     except ValueError as erro:
@@ -761,6 +827,10 @@ def exibir_administracao() -> None:
 verificar_login()
 
 aplicar_estilo()
+
+if st.session_state.get("trocar_senha_pendente", False):
+    exibir_troca_senha_obrigatoria()
+    st.stop()
 
 def _montar_opcoes_navegacao() -> dict[str, str]:
     """Retorna um dicionário {rótulo do menu: chave de navegação}."""

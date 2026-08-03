@@ -27,7 +27,7 @@ def _caminho_excel() -> Path:
 
 COLUNAS = [
     "id", "nome", "usuario", "senha_hash", "salt",
-    "administrador", "ativo", "criado_em", "areas",
+    "administrador", "ativo", "criado_em", "areas", "trocar_senha",
 ]
 ITERACOES_HASH = 600_000  # Iterações do PBKDF2 para hash de senha
 
@@ -44,8 +44,9 @@ def _excel_ler() -> list[dict]:
         if row[0] is None:
             continue
         reg = dict(zip(COLUNAS, row))
-        # Compatibilidade com arquivos antigos (sem a coluna "areas").
+        # Compatibilidade com arquivos antigos (sem as colunas "areas"/"trocar_senha").
         reg.setdefault("areas", "")
+        reg.setdefault("trocar_senha", 0)
         usuarios.append(reg)
     wb.close()
     return usuarios
@@ -102,8 +103,9 @@ def _bytes_para_excel(dados: bytes) -> list[dict]:
         if row[0] is None:
             continue
         reg = dict(zip(COLUNAS, row))
-        # Compatibilidade com arquivos antigos (sem a coluna "areas").
+        # Compatibilidade com arquivos antigos (sem as colunas "areas"/"trocar_senha").
         reg.setdefault("areas", "")
+        reg.setdefault("trocar_senha", 0)
         usuarios.append(reg)
     wb.close()
     return usuarios
@@ -200,7 +202,8 @@ def _salvar_usuarios(usuarios: list[dict]) -> None:
 
 
 def cadastrar_usuario(
-    nome: str, usuario: str, senha: str, administrador: bool = False
+    nome: str, usuario: str, senha: str,
+    administrador: bool = False, trocar_senha: bool = False,
 ) -> None:
     """Cadastra um novo usuário com senha hasheada."""
     nome = nome.strip()
@@ -223,6 +226,7 @@ def cadastrar_usuario(
         "administrador": int(administrador),
         "ativo": 1,
         "criado_em": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "trocar_senha": int(trocar_senha),
     })
     _salvar_usuarios(usuarios)
 
@@ -242,6 +246,7 @@ def autenticar_usuario(usuario: str, senha: str) -> dict | None:
                 "id": reg["id"], "nome": reg["nome"],
                 "usuario": reg["usuario"],
                 "administrador": bool(reg["administrador"]),
+                "trocar_senha": bool(reg.get("trocar_senha", 0)),
             }
     return None
 
@@ -272,7 +277,9 @@ def alterar_perfil_administrador(usuario_id: int, administrador: bool) -> None:
     _salvar_usuarios(usuarios)
 
 
-def redefinir_senha(usuario_id: int, nova_senha: str) -> None:
+def redefinir_senha(
+    usuario_id: int, nova_senha: str, trocar_senha: bool = False
+) -> None:
     """Redefine a senha de um usuário com novo hash."""
     if len(nova_senha) < 6:
         raise ValueError("A nova senha precisa ter pelo menos 6 caracteres.")
@@ -282,6 +289,22 @@ def redefinir_senha(usuario_id: int, nova_senha: str) -> None:
         if u["id"] == usuario_id:
             u["senha_hash"] = senha_hash
             u["salt"] = salt
+            u["trocar_senha"] = int(trocar_senha)
+            break
+    _salvar_usuarios(usuarios)
+
+
+def alterar_propria_senha(usuario_id: int, nova_senha: str) -> None:
+    """Altera a própria senha e limpa a obrigatoriedade de troca."""
+    if len(nova_senha) < 6:
+        raise ValueError("A nova senha precisa ter pelo menos 6 caracteres.")
+    senha_hash, salt = gerar_hash_senha(nova_senha)
+    usuarios = _ler_usuarios()
+    for u in usuarios:
+        if u["id"] == usuario_id:
+            u["senha_hash"] = senha_hash
+            u["salt"] = salt
+            u["trocar_senha"] = 0
             break
     _salvar_usuarios(usuarios)
 
