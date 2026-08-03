@@ -275,7 +275,7 @@ def exibir_login() -> None:
     if entrar:
         dados = autenticar_usuario(usuario, senha)
         if dados:
-            acessos.registrar_acesso(
+            acessos.registrar_acesso_imediato(
                 usuario=dados["usuario"],
                 nome=dados["nome"],
                 tipo="login",
@@ -291,7 +291,7 @@ def exibir_login() -> None:
             )
             st.rerun()
         else:
-            acessos.registrar_acesso(
+            acessos.registrar_acesso_imediato(
                 usuario=usuario,
                 nome="",
                 tipo="login_falho",
@@ -308,6 +308,8 @@ def verificar_login() -> None:
 
 
 def sair() -> None:
+    # Garante que os acessos pendentes sejam enviados antes de encerrar a sessão.
+    acessos.sincronizar_acessos()
     st.session_state.clear()
     st.rerun()
 
@@ -383,7 +385,7 @@ def _hero(quantidade_dashboards: int) -> None:
 
 def _logar_acesso_dashboard(dashboard: dict) -> None:
     """Callback dos botões de dashboard: registra a abertura."""
-    acessos.registrar_acesso(
+    acessos.registrar_acesso_imediato(
         usuario=st.session_state.get("usuario", ""),
         nome=st.session_state.get("nome_usuario", ""),
         tipo="dashboard",
