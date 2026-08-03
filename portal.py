@@ -624,16 +624,31 @@ def exibir_administracao() -> None:
                 options=list(opcoes),
                 key="usuario_redefinir_senha",
             )
-            nova_senha = st.text_input("Nova senha", type="password")
-            confirmar_senha = st.text_input("Confirme a nova senha", type="password")
+            dados_usuario_senha = opcoes[usuario_senha]
 
-            if st.button("Redefinir senha", width="stretch"):
+            with st.form("form_redefinir_senha"):
+                nova_senha = st.text_input(
+                    "Nova senha", type="password"
+                )
+                confirmar_senha = st.text_input(
+                    "Confirme a nova senha", type="password"
+                )
+                redefinir = st.form_submit_button(
+                    "Redefinir senha", width="stretch"
+                )
+
+            if redefinir:
                 if nova_senha != confirmar_senha:
-                    st.error("As senhas não coincidem.")
+                    st.error(
+                        "As senhas não coincidem "
+                        f"(comprimentos: nova = {len(nova_senha)}, "
+                        f"confirmação = {len(confirmar_senha)}). "
+                        "Verifique se digitou igual, sem espaços extras."
+                    )
                 else:
                     try:
                         redefinir_senha(
-                            usuario_id=opcoes[usuario_senha]["id"],
+                            usuario_id=dados_usuario_senha["id"],
                             nova_senha=nova_senha,
                         )
                         st.success("Senha redefinida com sucesso.")
