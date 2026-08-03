@@ -75,7 +75,8 @@ _GITHUB_HEADERS = {
 
 def _github_headers():
     """Monta os headers HTTP com autenticação via token do GitHub."""
-    return {**_GITHUB_HEADERS, "Authorization": f"token {st.secrets['API_TOKEN']}"}
+    # Usa o esquema "Bearer": funciona com PAT clássico e fine-grained.
+    return {**_GITHUB_HEADERS, "Authorization": f"Bearer {st.secrets['API_TOKEN']}"}
 
 
 def _excel_para_bytes(usuarios: list[dict]) -> bytes:
@@ -170,7 +171,19 @@ def inicializar_banco() -> None:
         try:
             _github_ler()
         except Exception:
-            _github_salvar([])
+            try:
+                _github_salvar([])
+            except Exception:
+                # Sem acesso ao repositório (token inválido/expirado?): mantém o
+                # app utilizável com uma base local temporária e avisa o admin.
+                _excel_salvar([])
+                st.warning(
+                    "⚠️ Não foi possível sincronizar os usuários com o "
+                    "repositório GitHub (o token `API_TOKEN` pode estar "
+                    "inválido ou expirado). Verifique o segredo no Streamlit "
+                    "Cloud. Enquanto isso, está sendo usada uma base local "
+                    "temporária."
+                )
     elif not _caminho_excel().exists():
         _excel_salvar([])
 
@@ -189,14 +202,22 @@ def gerar_hash_senha(senha: str, salt: str | None = None) -> tuple[str, str]:
 def _ler_usuarios() -> list[dict]:
     """Lê usuários do backend apropriado (GitHub na nuvem, Excel local)."""
     if _esta_na_nuvem():
-        return _github_ler()
+        try:
+            return _github_ler()
+        except Exception:
+            # GitHub indisponível/token inválido: usa a base local temporária.
+            return _excel_ler()
     return _excel_ler()
 
 
 def _salvar_usuarios(usuarios: list[dict]) -> None:
     """Salva usuários no backend apropriado (GitHub na nuvem, Excel local)."""
     if _esta_na_nuvem():
-        _github_salvar(usuarios)
+        try:
+            _github_salvar(usuarios)
+        except Exception:
+            # GitHub indisponível/token inválido: salva na base local temporária.
+            _excel_salvar(usuarios)
     else:
         _excel_salvar(usuarios)
 
