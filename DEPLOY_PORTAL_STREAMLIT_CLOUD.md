@@ -10,7 +10,7 @@ Community Cloud**. Os dashboards já estão publicados:
 |---|---|---|---|
 | Portal de Dashboards | lealivh/portal-dashboards-biocaz | `portal.py` | definir na criação |
 | Gestão de Pessoas (GPE) | lealivh/Dash-GPE | `GPE.py` | https://biocazgpe.streamlit.app |
-| Chamados de T.I. | lealivh/dashboard-chamados-ti | `app.py` | https://chamados-ti-biocaz.streamlit.app |
+| Chamados de T.I. | lealivh/dashboard-chamados-ti | `app.py` | https://dashboard-chamados-ti.streamlit.app |
 
 > **Importante:** o portal usa um repositório **público** de propósito
 > (`portal-dashboards-biocaz`), pois o plano gratuito do Streamlit Cloud
@@ -91,7 +91,7 @@ O `requirements.txt` da raiz já cobre o portal (`streamlit`, `openpyxl`,
 1. Abra a URL pública do portal e faça login com o usuário administrador.
 2. Confira que os setores e dashboards aparecem.
 3. Clique em **Gestão de Pessoas** → deve abrir `biocazgpe.streamlit.app`.
-4. Clique em **Chamados de T.I.** → deve abrir `chamados-ti-biocaz.streamlit.app`.
+4. Clique em **Chamados de T.I.** → deve abrir `dashboard-chamados-ti.streamlit.app`.
 5. Cadastre um usuário comum, libere um setor e valide que ele vê somente
    o que foi liberado.
 

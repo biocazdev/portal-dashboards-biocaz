@@ -111,7 +111,7 @@ DASHBOARDS = [
         "icone": "🖥️",
         "arquivo": "dashboard-chamados/app.py",
         "porta": 8502,
-        "url": "https://chamados-ti-biocaz.streamlit.app",
+        "url": "https://dashboard-chamados-ti.streamlit.app",
         "url_local": "http://localhost:8502",
     },
     {
