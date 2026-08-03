@@ -5,12 +5,14 @@
 # com controle de acesso por área (RH, Compras, Fiscal, etc.).
 
 import base64
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import streamlit as st
 
+import acessos
 from auth import (
+    _esta_na_nuvem,
     alterar_perfil_administrador,
     alterar_status_usuario,
     atualizar_areas_usuario,
@@ -272,6 +274,12 @@ def exibir_login() -> None:
     if entrar:
         dados = autenticar_usuario(usuario, senha)
         if dados:
+            acessos.registrar_acesso(
+                usuario=dados["usuario"],
+                nome=dados["nome"],
+                tipo="login",
+                detalhe="Entrou no portal",
+            )
             st.session_state["autenticado"] = True
             st.session_state["usuario_id"] = dados["id"]
             st.session_state["usuario"] = dados["usuario"]
@@ -279,6 +287,12 @@ def exibir_login() -> None:
             st.session_state["administrador"] = dados["administrador"]
             st.rerun()
         else:
+            acessos.registrar_acesso(
+                usuario=usuario,
+                nome="",
+                tipo="login_falho",
+                detalhe="Falha de login",
+            )
             st.error("Usuário ou senha inválidos.")
 
 
@@ -313,6 +327,17 @@ def _hero(quantidade_dashboards: int) -> None:
     )
 
 
+def _logar_acesso_dashboard(dashboard: dict) -> None:
+    """Callback dos botões de dashboard: registra a abertura."""
+    acessos.registrar_acesso(
+        usuario=st.session_state.get("usuario", ""),
+        nome=st.session_state.get("nome_usuario", ""),
+        tipo="dashboard",
+        detalhe=dashboard["nome"],
+        area=dashboard["area"],
+    )
+
+
 def _cartao(dashboard: dict, cor_area: str) -> None:
     """Renderiza o card de um dashboard dentro de uma coluna."""
     area = AREAS.get(dashboard["area"], {})
@@ -340,6 +365,8 @@ def _cartao(dashboard: dict, cor_area: str) -> None:
             url,
             width="stretch",
             type="primary",
+            on_click=_logar_acesso_dashboard,
+            args=(dashboard,),
         )
     else:
         st.markdown(
@@ -442,11 +469,12 @@ def exibir_administracao() -> None:
     st.title("⚙️ Administração do Portal")
     st.caption("Cadastre usuários, libere/bloqueie acessos e defina os setores de cada um.")
 
-    aba_cadastro, aba_acessos, aba_senha = st.tabs(
+    aba_cadastro, aba_acessos, aba_senha, aba_rastreabilidade = st.tabs(
         [
             "Cadastrar usuário",
             "Acessos e setores",
             "Redefinir senha",
+            "📋 Rastreabilidade",
         ]
     )
 
@@ -612,6 +640,104 @@ def exibir_administracao() -> None:
                     except ValueError as erro:
                         st.error(str(erro))
 
+    with aba_rastreabilidade:
+        st.subheader("Quem acessou os dashboards")
+        st.caption(
+            "Registra logins, falhas de login e aberturas de dashboards pelo portal."
+        )
+
+        if _esta_na_nuvem():
+            col_sinc, col_txt = st.columns([1, 3])
+            with col_sinc:
+                if st.button("🔄 Sincronizar acessos", width="stretch"):
+                    if acessos.sincronizar_acessos():
+                        st.success("Acessos sincronizados com o repositório.")
+                        st.rerun()
+                    else:
+                        st.error("Falha ao sincronizar com o GitHub.")
+            with col_txt:
+                st.caption(
+                    "Na nuvem os acessos são enviados ao repositório ao "
+                    "clicar aqui."
+                )
+
+        registros = acessos.listar_acessos()
+
+        if not registros:
+            st.info("Nenhum acesso registrado ainda.")
+        else:
+            tipos = sorted({r["tipo"] for r in registros})
+            usuarios = sorted({r["usuario"] for r in registros})
+
+            col_tipo, col_usuario = st.columns(2)
+            with col_tipo:
+                tipo_sel = st.selectbox(
+                    "Tipo", ["Todos"] + tipos, key="rastreabilidade_tipo"
+                )
+            with col_usuario:
+                usuario_sel = st.selectbox(
+                    "Usuário", ["Todos"] + usuarios, key="rastreabilidade_usuario"
+                )
+
+            filtrar_periodo = st.checkbox(
+                "Filtrar por período", key="rastreabilidade_periodo"
+            )
+            if filtrar_periodo:
+                hoje = datetime.now().date()
+                col_ini, col_fim = st.columns(2)
+                with col_ini:
+                    data_ini = st.date_input(
+                        "De", hoje - timedelta(days=7), key="rastreabilidade_ini"
+                    )
+                with col_fim:
+                    data_fim = st.date_input("Até", hoje, key="rastreabilidade_fim")
+            else:
+                data_ini, data_fim = None, None
+
+            filtrados = registros
+            if tipo_sel != "Todos":
+                filtrados = [r for r in filtrados if r["tipo"] == tipo_sel]
+            if usuario_sel != "Todos":
+                filtrados = [r for r in filtrados if r["usuario"] == usuario_sel]
+            if data_ini and data_fim:
+                def _no_periodo(r: dict) -> bool:
+                    try:
+                        dia = datetime.strptime(
+                            r["data_hora"], "%Y-%m-%d %H:%M:%S"
+                        ).date()
+                    except Exception:
+                        return False
+                    return data_ini <= dia <= data_fim
+
+                filtrados = [r for r in filtrados if _no_periodo(r)]
+
+            st.metric("Registros exibidos", len(filtrados))
+
+            tabela_acessos = [
+                {
+                    "Data e hora": r["data_hora"],
+                    "Usuário": r["usuario"],
+                    "Nome": r["nome"],
+                    "Tipo": acessos.TIPO_ROTULO.get(r["tipo"], r["tipo"]),
+                    "Detalhe": r["detalhe"],
+                    "Setor": (
+                        AREAS.get(r["area"], {}).get("nome", r["area"])
+                        if r.get("area")
+                        else ""
+                    ),
+                }
+                for r in filtrados
+            ]
+            st.dataframe(tabela_acessos, width="stretch", hide_index=True)
+
+            st.download_button(
+                "⬇️ Baixar CSV",
+                data=acessos.acessos_para_csv(filtrados),
+                file_name="acessos.csv",
+                mime="text/csv",
+                width="stretch",
+            )
+
 
 # ============================================================
 # APLICAÇÃO
@@ -667,6 +793,8 @@ with st.sidebar:
                     f'{dash["icone"]} {dash["nome"]}',
                     url,
                     width="stretch",
+                    on_click=_logar_acesso_dashboard,
+                    args=(dash,),
                 )
             else:
                 st.markdown(

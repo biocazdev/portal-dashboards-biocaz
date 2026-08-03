@@ -1,7 +1,13 @@
-.venv/
+﻿.venv/
 .env
 __pycache__/
 *.pyc
 .streamlit/secrets.toml
 usuarios.db
-usuarios.xlsx
+acessos.xlsx
+BKP/
+logo_old.png
+consulta.sql.txt
+publicar_cloud_run.ps1
+portal-publico/
+
