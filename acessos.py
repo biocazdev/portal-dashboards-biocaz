@@ -24,6 +24,7 @@ TIPO_ROTULO = {
     "login": "Login",
     "login_falho": "Login falho",
     "dashboard": "Abertura de dashboard",
+    "dashboard_login": "Login no dashboard",
 }
 
 REPO = "lealivh/Dash-GPE"
@@ -36,7 +37,8 @@ def _caminho_excel() -> Path:
 
 
 def _github_headers():
-    return {**_GITHUB_HEADERS, "Authorization": f"token {st.secrets['API_TOKEN']}"}
+    # Usa o esquema "Bearer": funciona com PAT clássico e fine-grained.
+    return {**_GITHUB_HEADERS, "Authorization": f"Bearer {st.secrets['API_TOKEN']}"}
 
 
 def _excel_para_bytes(registros: list[dict]) -> bytes:
@@ -92,17 +94,25 @@ def _github_ler() -> list[dict]:
 def _github_salvar(registros: list[dict]) -> None:
     import requests
     headers = _github_headers()
-    get_resp = requests.get(_GITHUB_URL, headers=headers)
-    sha = get_resp.json().get("sha") if get_resp.status_code == 200 else None
-    conteudo = base64.b64encode(_excel_para_bytes(registros)).decode()
-    data = {
-        "message": "Atualizar acessos.xlsx [Portal]",
-        "content": conteudo,
-        "branch": "main",
-    }
-    if sha:
-        data["sha"] = sha
-    resp = requests.put(_GITHUB_URL, headers=headers, json=data)
+    for _tentativa in range(3):
+        get_resp = requests.get(_GITHUB_URL, headers=headers)
+        sha = get_resp.json().get("sha") if get_resp.status_code == 200 else None
+        conteudo = base64.b64encode(_excel_para_bytes(registros)).decode()
+        data = {
+            "message": "Atualizar acessos.xlsx [Portal]",
+            "content": conteudo,
+            "branch": "main",
+        }
+        if sha:
+            data["sha"] = sha
+        resp = requests.put(_GITHUB_URL, headers=headers, json=data)
+        if resp.status_code in (200, 201):
+            return
+        # Conflito de escrita (portal e GPE podem sincronizar juntos): relê e
+        # tenta novamente com o sha mais recente.
+        if resp.status_code in (409, 422):
+            continue
+        resp.raise_for_status()
     resp.raise_for_status()
 
 
@@ -133,6 +143,19 @@ def registrar_acesso(
         registros = _excel_ler()
         registros.append(reg)
         _excel_salvar(registros)
+
+
+def registrar_acesso_imediato(
+    usuario: str, nome: str, tipo: str, detalhe: str, area: str = ""
+) -> None:
+    """Registra um acesso e, na nuvem, envia imediatamente para o GitHub.
+
+    Usado pelos dashboards (ex.: GPE) para que o login no dashboard já fique
+    visível na rastreabilidade do portal sem depender do botão de sincronizar.
+    """
+    registrar_acesso(usuario, nome, tipo, detalhe, area)
+    if _esta_na_nuvem():
+        sincronizar_acessos()
 
 
 def _regs_atuais() -> list[dict]:
