@@ -1,0 +1,181 @@
+# ============================================================
+# CONFIGURAÇÃO DO PORTAL — ÁREAS E DASHBOARDS
+# ============================================================
+# Este arquivo é o coração do portal. Para incluir um novo
+# dashboard, basta adicionar um item na lista DASHBOARDS e,
+# se o setor ainda não existir, criar a chave em AREAS.
+
+# Cores oficiais da marca
+COR_PRIMARIA = "#43AA8A"    # verde
+COR_SECUNDARIA = "#0C1B7D"  # azul-marinho
+COR_PRETO = "#000000"       # preto
+COR_FUNDO = "#FFFFFF"       # fundo do portal
+
+# Áreas (setores) do portal.
+# "cor" alterna o destaque visual de cada setor.
+AREAS = {
+    "rh":            {"nome": "Recursos Humanos", "icone": "👥", "cor": COR_PRIMARIA},
+    "compras":       {"nome": "Compras",          "icone": "🛒", "cor": COR_SECUNDARIA},
+    "fiscal":        {"nome": "Fiscal",           "icone": "🧾", "cor": COR_PRIMARIA},
+    "contabilidade": {"nome": "Contabilidade",    "icone": "📒", "cor": COR_SECUNDARIA},
+    "comercial":     {"nome": "Comercial",        "icone": "📈", "cor": COR_PRIMARIA},
+    "industrial":    {"nome": "Industrial",       "icone": "🏭", "cor": COR_SECUNDARIA},
+    "ti":            {"nome": "Tecnologia da Informação", "icone": "💻", "cor": COR_PRIMARIA},
+}
+
+# Dashboards disponíveis no portal.
+#   area       -> chave do dicionário AREAS acima
+#   icone/nome/descricao -> texto exibido no card
+#   arquivo    -> arquivo .py do dashboard (para subir via iniciar_portal.bat)
+#   porta      -> porta local onde o dashboard é aberto (para teste local)
+#   url        -> endereço público de acesso (Streamlit Cloud / Cloud Run)
+#   url_local  -> endereço local (opcional; usado só quando rodando no notebook)
+#   (deixe arquivo/porta/url vazios para exibir como "Em breve")
+DASHBOARDS = [
+    {
+        "id": "gpe",
+        "nome": "Gestão de Pessoas",
+        "area": "rh",
+        "descricao": "Folha de pagamento, proventos, descontos e indicadores de RH.",
+        "icone": "👥",
+        "arquivo": "GPE.py",
+        "porta": 8501,
+        "url": "https://biocazgpe.streamlit.app",
+        "url_local": "http://localhost:8501",
+    },
+    {
+        "id": "treinamentos",
+        "nome": "Treinamentos e Desenvolvimento",
+        "area": "rh",
+        "descricao": "Acompanhamento de treinamentos, horas e certificações da equipe.",
+        "icone": "🎓",
+        "arquivo": "",
+        "porta": None,
+        "url": "",
+    },
+    {
+        "id": "suprimentos",
+        "nome": "Compras e Suprimentos",
+        "area": "compras",
+        "descricao": "Pedidos de compra, fornecedores e prazos de entrega.",
+        "icone": "🛒",
+        "arquivo": "",
+        "porta": None,
+        "url": "",
+    },
+    {
+        "id": "obrigacoes_fiscais",
+        "nome": "Obrigações Fiscais",
+        "area": "fiscal",
+        "descricao": "Apuração de impostos, guias e obrigações acessórias.",
+        "icone": "🧾",
+        "arquivo": "",
+        "porta": None,
+        "url": "",
+    },
+    {
+        "id": "fluxo_caixa",
+        "nome": "Fluxo de Caixa",
+        "area": "contabilidade",
+        "descricao": "Entradas, saídas e projeção de caixa da empresa.",
+        "icone": "💰",
+        "arquivo": "",
+        "porta": None,
+        "url": "",
+    },
+    {
+        "id": "vendas",
+        "nome": "Vendas e Faturamento",
+        "area": "comercial",
+        "descricao": "Acompanhamento de vendas, metas e desempenho comercial.",
+        "icone": "📈",
+        "arquivo": "",
+        "porta": None,
+        "url": "",
+    },
+    {
+        "id": "producao",
+        "nome": "Produção Industrial",
+        "area": "industrial",
+        "descricao": "Indicadores de produção, máquinas e eficiência fabril.",
+        "icone": "🏭",
+        "arquivo": "",
+        "porta": None,
+        "url": "",
+    },
+    {
+        "id": "chamados_ti",
+        "nome": "Chamados de T.I.",
+        "area": "ti",
+        "descricao": "KPIs dos chamados de TI da BIOCAZ: SLA, satisfação e atendimento.",
+        "icone": "🖥️",
+        "arquivo": "dashboard-chamados/app.py",
+        "porta": 8502,
+        "url": "https://chamados-ti-biocaz.streamlit.app",
+        "url_local": "http://localhost:8502",
+    },
+    {
+        "id": "infraestrutura_ti",
+        "nome": "Infraestrutura de T.I.",
+        "area": "ti",
+        "descricao": "Disponibilidade, chamados e indicadores de tecnologia.",
+        "icone": "💻",
+        "arquivo": "",
+        "porta": None,
+        "url": "",
+    },
+]
+
+# Quantidade de cards por linha no portal
+CARDS_POR_LINHA = 3
+
+
+def _esta_na_nuvem() -> bool:
+    """Retorna True quando o portal está rodando em nuvem (Streamlit Cloud)."""
+    try:
+        import streamlit as st
+        if hasattr(st, "secrets") and "API_TOKEN" in st.secrets:
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def url_do_dashboard(dashboard: dict) -> str:
+    """Retorna a URL de acesso de um dashboard.
+
+    Em nuvem usa a URL pública; localmente usa url_local (ou a porta).
+    """
+    na_nuvem = _esta_na_nuvem()
+    url_publica = (dashboard.get("url") or "").strip()
+    url_local = (dashboard.get("url_local") or "").strip()
+
+    if na_nuvem:
+        if url_publica:
+            return url_publica
+    else:
+        if url_local:
+            return url_local
+
+    porta = dashboard.get("porta")
+    if porta:
+        return f"http://localhost:{porta}"
+    return ""
+
+
+def dashboards_por_area() -> dict[str, list[dict]]:
+    """Agrupa os dashboards por área (slug)."""
+    agrupados: dict[str, list[dict]] = {slug: [] for slug in AREAS}
+    for dash in DASHBOARDS:
+        agrupados.setdefault(dash["area"], []).append(dash)
+    return agrupados
+
+
+def dashboards_visiveis(areas_usuario: list[str]) -> dict[str, list[dict]]:
+    """Filtra os dashboards pelas áreas liberadas para o usuário."""
+    areas_liberadas = set(areas_usuario)
+    agrupados = dashboards_por_area()
+    return {
+        slug: [d for d in dashboards if d["area"] in areas_liberadas]
+        for slug, dashboards in agrupados.items()
+    }
