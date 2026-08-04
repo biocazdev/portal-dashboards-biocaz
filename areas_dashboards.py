@@ -40,7 +40,7 @@ DASHBOARDS = [
         "icone": "👥",
         "arquivo": "GPE.py",
         "porta": 8501,
-        "url": "https://biocazgpe.streamlit.app",
+        "url": "https://dash-gpe.streamlit.app",
         "url_local": "http://localhost:8501",
     },
     {
@@ -61,7 +61,7 @@ DASHBOARDS = [
         "icone": "🛒",
         "arquivo": "COMPRAS/app.py",
         "porta": 8503,
-        "url": "https://compras-supply.streamlit.app",
+        "url": "https://dashboard-suplly.streamlit.app",
         "url_local": "http://localhost:8503",
     },
     {
