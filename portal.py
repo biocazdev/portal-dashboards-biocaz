@@ -42,6 +42,17 @@ LOGO_PATH = Path(__file__).resolve().parent / "logo.png"
 LOGO_HR_PATH = Path(__file__).resolve().parent / "logo_hr.png"
 
 
+def _formatar_data_hora(texto: str) -> str:
+    """Normaliza data_hora para o padrão dd-mm-aaaa hh:mm:ss, aceitando
+    registros antigos no formato aaaa-mm-dd hh:mm:ss."""
+    for fmt in acessos.FORMATOS_DATA_HORA:
+        try:
+            return datetime.strptime(texto, fmt).strftime(acessos.FORMATO_DATA_HORA)
+        except ValueError:
+            continue
+    return texto
+
+
 def _logo_caminho() -> Path:
     """Retorna o caminho da logo em alta resolução (ou a original)."""
     return LOGO_HR_PATH if LOGO_HR_PATH.is_file() else LOGO_PATH
@@ -784,12 +795,7 @@ def exibir_administracao() -> None:
                 filtrados = [r for r in filtrados if r["usuario"] == usuario_sel]
             if data_ini and data_fim:
                 def _no_periodo(r: dict) -> bool:
-                    try:
-                        dia = datetime.strptime(
-                            r["data_hora"], "%Y-%m-%d %H:%M:%S"
-                        ).date()
-                    except Exception:
-                        return False
+                    dia = acessos._chave_ordenacao(r).date()
                     return data_ini <= dia <= data_fim
 
                 filtrados = [r for r in filtrados if _no_periodo(r)]
@@ -798,7 +804,7 @@ def exibir_administracao() -> None:
 
             tabela_acessos = [
                 {
-                    "Data e hora": r["data_hora"],
+                    "Data e hora": _formatar_data_hora(r["data_hora"]),
                     "Usuário": r["usuario"],
                     "Nome": r["nome"],
                     "Tipo": acessos.TIPO_ROTULO.get(r["tipo"], r["tipo"]),

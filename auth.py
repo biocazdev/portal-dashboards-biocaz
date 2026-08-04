@@ -66,7 +66,7 @@ def _excel_salvar(usuarios: list[dict]) -> None:
 
 # --- Backend GitHub (nuvem) ---
 
-REPO = "lealivh/Dash-GPE"
+REPO = "biocazdev/Dash-GPE"
 _GITHUB_URL = f"https://api.github.com/repos/{REPO}/contents/usuarios.xlsx"
 _GITHUB_HEADERS = {
     "Accept": "application/vnd.github.v3+json",

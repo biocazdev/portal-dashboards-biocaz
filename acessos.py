@@ -12,6 +12,7 @@ import io
 import random
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import openpyxl
 import streamlit as st
@@ -27,7 +28,30 @@ TIPO_ROTULO = {
     "dashboard_login": "Login no dashboard",
 }
 
-REPO = "lealivh/Dash-GPE"
+FUSO_BR = ZoneInfo("America/Sao_Paulo")
+FORMATO_DATA_HORA = "%d-%m-%Y %H:%M:%S"
+FORMATO_ANTIGO = "%Y-%m-%d %H:%M:%S"
+FORMATOS_DATA_HORA = (FORMATO_DATA_HORA, FORMATO_ANTIGO)
+
+
+def _agora_br() -> datetime:
+    """Retorna a data/hora atual no fuso horário de Brasília."""
+    return datetime.now(FUSO_BR)
+
+
+def _chave_ordenacao(reg: dict) -> datetime:
+    """Converte data_hora para datetime aceitando o formato atual
+    (dd-mm-aaaa hh:mm:ss) e o antigo (aaaa-mm-dd hh:mm:ss), para que a
+    ordenação continue correta mesmo com registros antigos."""
+    texto = str(reg.get("data_hora", "")).strip()
+    for fmt in FORMATOS_DATA_HORA:
+        try:
+            return datetime.strptime(texto, fmt)
+        except ValueError:
+            continue
+    return datetime.min
+
+REPO = "biocazdev/Dash-GPE"
 _GITHUB_URL = "https://api.github.com/repos/{REPO}/contents/acessos.xlsx".format(REPO=REPO)
 _GITHUB_HEADERS = {"Accept": "application/vnd.github.v3+json"}
 
@@ -120,9 +144,10 @@ def _github_salvar(registros: list[dict]) -> None:
 
 
 def _novo_registro(usuario: str, nome: str, tipo: str, detalhe: str, area: str) -> dict:
+    agora = _agora_br()
     return {
-        "id": int(datetime.now().timestamp() * 1000) + random.randint(0, 999),
-        "data_hora": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "id": int(agora.timestamp() * 1000) + random.randint(0, 999),
+        "data_hora": agora.strftime(FORMATO_DATA_HORA),
         "usuario": (usuario or "—").strip(),
         "nome": (nome or "").strip(),
         "tipo": tipo,
@@ -166,8 +191,8 @@ def _regs_atuais() -> list[dict]:
         except Exception:
             registros = []
         registros = registros + st.session_state.get("_acessos_pendentes", [])
-        return sorted(registros, key=lambda r: str(r.get("data_hora", "")))
-    return sorted(_excel_ler(), key=lambda r: str(r.get("data_hora", "")))
+        return sorted(registros, key=_chave_ordenacao)
+    return sorted(_excel_ler(), key=_chave_ordenacao)
 
 
 def listar_acessos() -> list[dict]:
