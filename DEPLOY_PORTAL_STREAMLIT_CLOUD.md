@@ -5,7 +5,8 @@
 > **Portal** → https://dashboards-biocaz.streamlit.app · **GPE** →
 > https://dash-gpe.streamlit.app · **Compras** →
 > https://dashboard-suplly.streamlit.app · **Chamados** →
-> https://dashboardchamadosti.streamlit.app
+> https://dashboardchamadosti.streamlit.app · **Biorreator P&D** →
+> https://biorreator-p-d.streamlit.app
 
 ## 1. Visão Geral
 
@@ -19,6 +20,7 @@ Community Cloud**. Os dashboards já estão publicados:
 | Gestão de Pessoas (GPE) | biocazdev/Dash-GPE | `GPE.py` | https://dash-gpe.streamlit.app |
 | Compras e Suprimentos | biocazdev/dashboard-compras | `app.py` | https://dashboard-suplly.streamlit.app |
 | Chamados de T.I. | biocazdev/dashboard-chamados-ti | `app.py` | https://dashboardchamadosti.streamlit.app |
+| Biorreator P&D | biocazdev/Biorreator-P-D | `app.py` | https://biorreator-p-d.streamlit.app |
 
 > **Importante:** o portal usa um repositório **público** de propósito
 > (`portal-dashboards-biocaz`), pois o plano gratuito do Streamlit Cloud
@@ -107,7 +109,9 @@ O `requirements.txt` da raiz já cobre o portal (`streamlit==1.60.0`,
 3. Clique em **Gestão de Pessoas** → deve abrir `dash-gpe.streamlit.app`.
 4. Clique em **Compras e Suprimentos** → deve abrir `dashboard-suplly.streamlit.app`.
 5. Clique em **Chamados de T.I.** → deve abrir `dashboardchamadosti.streamlit.app`.
-6. Cadastre um usuário comum, libere um setor e valide que ele vê somente
+6. Clique em **Industrial → Biorreator P&D** → deve abrir
+   `biorreator-p-d.streamlit.app`.
+7. Cadastre um usuário comum, libere um setor e valide que ele vê somente
    o que foi liberado.
 
 ---

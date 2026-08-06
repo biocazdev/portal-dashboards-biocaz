@@ -33,6 +33,7 @@ URLs públicas atuais dos dashboards:
 | Gestão de Pessoas (GPE) | https://dash-gpe.streamlit.app |
 | Compras e Suprimentos | https://dashboard-suplly.streamlit.app |
 | Chamados de T.I. | https://dashboardchamadosti.streamlit.app |
+| Biorreator P&D | https://biorreator-p-d.streamlit.app |
 
 ## Usuários
 
