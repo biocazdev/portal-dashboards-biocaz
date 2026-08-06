@@ -95,6 +95,17 @@ DASHBOARDS = [
         "url": "",
     },
     {
+        "id": "biorreator",
+        "nome": "Biorreator P&D",
+        "area": "industrial",
+        "descricao": "Monitoramento de bateladas de biorreator: pH, OD, agitação e temperatura do laboratório de microbiologia.",
+        "icone": "🧫",
+        "arquivo": "Dashboards Biorreator P&D/app.py",
+        "porta": 8504,
+        "url": "https://biorreator-p-d.streamlit.app/",
+        "url_local": "http://localhost:8504",
+    },
+    {
         "id": "producao",
         "nome": "Produção Industrial",
         "area": "industrial",

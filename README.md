@@ -4,6 +4,9 @@ Portal centralizador dos dashboards da empresa, segmentados por setor
 (RH, Compras, Fiscal, Contabilidade, Comercial, Industrial e T.I.), com
 controle de acesso individual por usuário.
 
+**Publicado em:** https://dashboards-biocaz.streamlit.app
+**Repositório:** https://github.com/biocazdev/portal-dashboards-biocaz (público)
+
 ## Rodar localmente
 
 ```bash
@@ -23,8 +26,16 @@ Edite `areas_dashboards.py`:
 - `DASHBOARDS`: lista dos dashboards com nome, setor, descrição e URLs
   (`url` = pública, `url_local` = local).
 
+URLs públicas atuais dos dashboards:
+
+| Dashboard | URL |
+|---|---|
+| Gestão de Pessoas (GPE) | https://dash-gpe.streamlit.app |
+| Compras e Suprimentos | https://dashboard-suplly.streamlit.app |
+| Chamados de T.I. | https://dashboardchamadosti.streamlit.app |
+
 ## Usuários
 
 O login é gerenciado pelo `auth.py`. Em nuvem, a lista de usuários
 (`usuarios.xlsx`) é sincronizada com o repositório privado
-`lealivh/Dash-GPE` via a secret `API_TOKEN`.
+`biocazdev/Dash-GPE` via a secret `API_TOKEN`.

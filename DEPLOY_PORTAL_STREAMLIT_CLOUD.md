@@ -1,5 +1,12 @@
 # Publicação do Portal de Dashboards — Streamlit Community Cloud
 
+> **Situação atual (ago/2026):** todos os apps estão publicados sob a conta
+> GitHub **`biocazdev`**. URLs finais:
+> **Portal** → https://dashboards-biocaz.streamlit.app · **GPE** →
+> https://dash-gpe.streamlit.app · **Compras** →
+> https://dashboard-suplly.streamlit.app · **Chamados** →
+> https://dashboardchamadosti.streamlit.app
+
 ## 1. Visão Geral
 
 O portal centraliza os dashboards da empresa. Para que **outros usuários**
@@ -8,15 +15,16 @@ Community Cloud**. Os dashboards já estão publicados:
 
 | Aplicação | Repositório | Arquivo | URL pública |
 |---|---|---|---|
-| Portal de Dashboards | lealivh/portal-dashboards-biocaz | `portal.py` | definir na criação |
-| Gestão de Pessoas (GPE) | lealivh/Dash-GPE | `GPE.py` | https://biocazgpe.streamlit.app |
-| Chamados de T.I. | lealivh/dashboard-chamados-ti | `app.py` | https://dashboard-chamados-ti.streamlit.app |
+| Portal de Dashboards | biocazdev/portal-dashboards-biocaz | `portal.py` | https://dashboards-biocaz.streamlit.app |
+| Gestão de Pessoas (GPE) | biocazdev/Dash-GPE | `GPE.py` | https://dash-gpe.streamlit.app |
+| Compras e Suprimentos | biocazdev/dashboard-compras | `app.py` | https://dashboard-suplly.streamlit.app |
+| Chamados de T.I. | biocazdev/dashboard-chamados-ti | `app.py` | https://dashboardchamadosti.streamlit.app |
 
 > **Importante:** o portal usa um repositório **público** de propósito
 > (`portal-dashboards-biocaz`), pois o plano gratuito do Streamlit Cloud
 > permite apenas **1 app privado por workspace** (ocupado pelo GPE). Os
 > **usuários** continuam armazenados no repositório privado
-> `lealivh/Dash-GPE`, acessado via `API_TOKEN`.
+> `biocazdev/Dash-GPE`, acessado via `API_TOKEN`.
 
 O portal **linka** os dashboards pelas URLs públicas definidas no
 `areas_dashboards.py` (campo `url`). Em execução local, usa o campo
@@ -27,11 +35,11 @@ O portal **linka** os dashboards pelas URLs públicas definidas no
 ## 2. Pré-requisitos
 
 - Conta no [Streamlit Cloud](https://share.streamlit.io) conectada ao GitHub.
-- O repositório público `lealivh/portal-dashboards-biocaz` criado no GitHub
+- O repositório público `biocazdev/portal-dashboards-biocaz` criado no GitHub
   (contém apenas o código do portal).
-- Acesso de escrita ao repositório `lealivh/Dash-GPE`.
+- Acesso de escrita ao repositório `biocazdev/Dash-GPE`.
 - Um token do GitHub com permissão **contents: write** para o repositório
-  `lealivh/Dash-GPE` (o `auth.py` usa esse token para salvar o
+  `biocazdev/Dash-GPE` (o `auth.py` usa esse token para salvar o
   `usuarios.xlsx` em nuvem).
 
 ---
@@ -41,13 +49,13 @@ O portal **linka** os dashboards pelas URLs públicas definidas no
 ### 3.1 Criar o app do portal
 
 1. Acesse https://share.streamlit.io e clique em **Create app**.
-2. Selecione o repositório `lealivh/portal-dashboards-biocaz`.
+2. Selecione o repositório `biocazdev/portal-dashboards-biocaz`.
 3. Branch: `main`.
 4. Main file: `portal.py`.
 5. Clique em **Deploy**.
 
 O Streamlit gerará uma URL, por exemplo:
-`https://centrodash-biocaz.streamlit.app` (nome definido na conta).
+`https://dashboards-biocaz.streamlit.app` (nome definido na conta).
 
 ### 3.2 Configurar os Secrets
 
@@ -64,16 +72,17 @@ ADMIN_PASSWORD = "senha_do_admin"
 - `ADMIN_USER` / `ADMIN_PASSWORD`: criam o administrador padrão caso não
   exista nenhum.
 
-> O mesmo `API_TOKEN` já deve estar configurado no app do GPE. Como ambos
-> usam o mesmo repositório, **portal e GPE compartilham os mesmos usuários**.
+> O mesmo `API_TOKEN` já deve estar configurado nos demais apps. Como todos
+> usam o mesmo repositório, **portal e dashboards compartilham os mesmos
+> usuários**.
 
 ### 3.3 Configurar as URLs públicas
 
 O `areas_dashboards.py` já vem com as URLs públicas:
 
 ```python
-"url": "https://biocazgpe.streamlit.app"            # campo público
-"url_local": "http://localhost:8501"                 # usado só localmente
+"url": "https://dash-gpe.streamlit.app"               # campo público
+"url_local": "http://localhost:8501"                  # usado só localmente
 ```
 
 - Localmente o portal usa `url_local` (testes no notebook).
@@ -81,8 +90,13 @@ O `areas_dashboards.py` já vem com as URLs públicas:
 
 ### 3.4 Dependências
 
-O `requirements.txt` da raiz já cobre o portal (`streamlit`, `openpyxl`,
-`requests`). Nenhuma alteração é necessária.
+O `requirements.txt` da raiz já cobre o portal (`streamlit==1.60.0`,
+`starlette==1.3.1`, `openpyxl`, `requests`). Nenhuma alteração é necessária.
+
+> `starlette==1.3.1` evita o erro de inicialização
+> `TypeError: GZipResponder.__init__() missing 1 required keyword-only
+> argument: 'thread_minimum_size'` (incompatibilidade do `starlette>=1.4.0`
+> com o Streamlit 1.60.0).
 
 ---
 
@@ -90,9 +104,10 @@ O `requirements.txt` da raiz já cobre o portal (`streamlit`, `openpyxl`,
 
 1. Abra a URL pública do portal e faça login com o usuário administrador.
 2. Confira que os setores e dashboards aparecem.
-3. Clique em **Gestão de Pessoas** → deve abrir `biocazgpe.streamlit.app`.
-4. Clique em **Chamados de T.I.** → deve abrir `dashboard-chamados-ti.streamlit.app`.
-5. Cadastre um usuário comum, libere um setor e valide que ele vê somente
+3. Clique em **Gestão de Pessoas** → deve abrir `dash-gpe.streamlit.app`.
+4. Clique em **Compras e Suprimentos** → deve abrir `dashboard-suplly.streamlit.app`.
+5. Clique em **Chamados de T.I.** → deve abrir `dashboardchamadosti.streamlit.app`.
+6. Cadastre um usuário comum, libere um setor e valide que ele vê somente
    o que foi liberado.
 
 ---
@@ -104,8 +119,8 @@ O `requirements.txt` da raiz já cobre o portal (`streamlit`, `openpyxl`,
 - **Senha do admin:** se já existir um administrador no `usuarios.xlsx`,
   o `ADMIN_PASSWORD` dos Secrets não sobrescreve — use a tela de
   Administração para gerenciar senhas.
-- **Atualizações:** novos commits no `main` do `Dash-GPE` publicam o portal
-  automaticamente.
+- **Atualizações:** novos commits no `main` do
+  `biocazdev/portal-dashboards-biocaz` publicam o portal automaticamente.
 - **Alternativa:** existe o `publicar_cloud_run.ps1` (Google Cloud Run) caso
   o Streamlit Cloud não seja a opção desejada.
 
@@ -114,4 +129,4 @@ O `requirements.txt` da raiz já cobre o portal (`streamlit`, `openpyxl`,
 ## 6. Suporte
 
 **Desenvolvido por:** Lealdo De Oliveira
-**Repositório:** https://github.com/lealivh/Dash-GPE
+**Repositório:** https://github.com/biocazdev/portal-dashboards-biocaz
