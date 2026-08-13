@@ -116,6 +116,17 @@ DASHBOARDS = [
         "url": "",
     },
     {
+        "id": "bioca2",
+        "nome": "Produção e Perdas — BioCAZ",
+        "area": "industrial",
+        "descricao": "Produção, conformidade, perdas e impacto financeiro (Conformidade, Produção, Perdas e Financeiro).",
+        "icone": "🧪",
+        "arquivo": "Industrial/app.py",
+        "porta": 8505,
+        "url": "https://dashboardindustrial.streamlit.app/",
+        "url_local": "http://localhost:8505",
+    },
+    {
         "id": "chamados_ti",
         "nome": "Chamados de T.I.",
         "area": "ti",
