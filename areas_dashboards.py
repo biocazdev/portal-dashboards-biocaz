@@ -72,7 +72,7 @@ DASHBOARDS = [
         "icone": "🧾",
         "arquivo": "",
         "porta": None,
-        "url": "",
+        "url": "https://dashfiscal.streamlit.app",
     },
     {
         "id": "fluxo_caixa",
