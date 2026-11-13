@@ -84,16 +84,15 @@ DASHBOARDS = [
         "porta": None,
         "url": "",
     },
-        {
+    {
         "id": "vendas",
         "nome": "Vendas e Faturamento",
         "area": "comercial",
         "descricao": "Acompanhamento de vendas, metas e desempenho comercial.",
         "icone": "📈",
-        "arquivo": "Pedidos/app.py",
-        "porta": 8506,
-        "url": "https://dashboard-pedidos.streamlit.app",
-        "url_local": "http://localhost:8506",
+        "arquivo": "",
+        "porta": None,
+        "url": "",
     },
     {
         "id": "biorreator",
