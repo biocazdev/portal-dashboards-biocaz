@@ -90,9 +90,10 @@ DASHBOARDS = [
         "area": "comercial",
         "descricao": "Acompanhamento de vendas, metas e desempenho comercial.",
         "icone": "📈",
-        "arquivo": "",
-        "porta": None,
-        "url": "",
+        "arquivo": "Pedidos/app.py",
+        "porta": 8506,
+        "url": "https://dashboard-pedidos.streamlit.app",
+        "url_local": "http://localhost:8506",
     },
     {
         "id": "biorreator",
