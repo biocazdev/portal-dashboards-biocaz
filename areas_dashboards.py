@@ -18,9 +18,10 @@ AREAS = {
     "compras":       {"nome": "Compras",          "icone": "🛒", "cor": COR_SECUNDARIA},
     "fiscal":        {"nome": "Fiscal",           "icone": "🧾", "cor": COR_PRIMARIA},
     "contabilidade": {"nome": "Contabilidade",    "icone": "📒", "cor": COR_SECUNDARIA},
-    "comercial":     {"nome": "Comercial",        "icone": "📈", "cor": COR_PRIMARIA},
-    "industrial":    {"nome": "Industrial",       "icone": "🏭", "cor": COR_SECUNDARIA},
-    "ti":            {"nome": "Tecnologia da Informação", "icone": "💻", "cor": COR_PRIMARIA},
+    "financeiro":    {"nome": "Financeiro",       "icone": "💰", "cor": COR_PRIMARIA},
+    "comercial":     {"nome": "Comercial",        "icone": "📈", "cor": COR_SECUNDARIA},
+    "industrial":    {"nome": "Industrial",       "icone": "🏭", "cor": COR_PRIMARIA},
+    "ti":            {"nome": "Tecnologia da Informação", "icone": "💻", "cor": COR_SECUNDARIA},
 }
 
 # Dashboards disponíveis no portal.
@@ -94,6 +95,17 @@ DASHBOARDS = [
         "arquivo": "",
         "porta": None,
         "url": "",
+    },
+    {
+        "id": "pagamentos_cc",
+        "nome": "Pagamentos por Centro de Custo",
+        "area": "financeiro",
+        "descricao": "Tudo o que foi pago no período, dividido por centro de custo (título, NF de entrada e rateio), com alertas de pagamentos sem CC.",
+        "icone": "💸",
+        "arquivo": "Financeiro/pagamentos-cc/app.py",
+        "porta": 8507,
+        "url": "https://dashboard-pagamentos-cc.streamlit.app",
+        "url_local": "http://localhost:8507",
     },
     {
         "id": "vendas",
