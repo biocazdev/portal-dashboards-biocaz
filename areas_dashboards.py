@@ -65,6 +65,17 @@ DASHBOARDS = [
         "url_local": "http://localhost:8503",
     },
     {
+        "id": "frete_outbound",
+        "nome": "Frete Outbound — % sobre Vendas",
+        "area": "compras",
+        "descricao": "Frete de saída (CT-e e autônomo) sobre o valor das vendas, por mês, transportadora, UF e cliente, com pendências.",
+        "icone": "🚚",
+        "arquivo": "COMPRAS/frete-outbound/app.py",
+        "porta": 8508,
+        "url": "https://dashboard-frete-outbound.streamlit.app",
+        "url_local": "http://localhost:8508",
+    },
+    {
         "id": "obrigacoes_fiscais",
         "nome": "Obrigações Fiscais",
         "area": "fiscal",
